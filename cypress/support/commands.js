@@ -66,3 +66,24 @@ Cypress.Commands.add('caso', (testado, esperado) => {
   const title = Cypress.currentTest.titlePath.join(' ');
   cy.task('demo:meta', { title, testado, esperado }, { log: false });
 });
+
+// ---------------- Eventos (broker mock da demo) ----------------
+// Injeta um evento direto no broker (simula outro serviço/produtor). Retorna o evento publicado.
+Cypress.Commands.add('publicarEvento', (type, payload, meta = {}) =>
+  cy.window({ log: false }).then((win) => win.__bus.publish(type, payload, meta)));
+
+// Eventos do log filtrados por tipo/status/correlationId.
+Cypress.Commands.add('eventos', (type, { status = 'DELIVERED', correlationId } = {}) =>
+  cy.window({ log: false }).then((win) => win.__events().filter(
+    (e) => e.type === type && e.status === status && (!correlationId || e.correlationId === correlationId))));
+
+// Polling (nunca sleep) até o evento aparecer `count` vezes no log. Retorna o primeiro.
+Cypress.Commands.add('aguardarEvento', (type, { status = 'DELIVERED', correlationId, count = 1 } = {}) => {
+  let found = [];
+  return cy.window({ log: false })
+    .should((win) => {
+      found = win.__events().filter((e) => e.type === type && e.status === status && (!correlationId || e.correlationId === correlationId));
+      expect(found.length, `evento "${type}" [${status}]`).to.be.at.least(count);
+    })
+    .then(() => found[0]);
+});

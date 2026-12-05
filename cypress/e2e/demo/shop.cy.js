@@ -47,3 +47,16 @@ describe('Loja', () => {
     cy.getByData('stock-p9').should('have.text', 'Estoque: 5');
   });
 });
+
+describe('Loja — eventos', () => {
+  it('clique duplo em "Finalizar compra" não gera pedido duplicado', () => {
+    cy.caso('O cliente clica duas vezes seguidas, rapidamente, no botão "Finalizar compra"', 'Apenas UM pedido é criado e cobrado');
+    cy.visitDemo();
+    cy.getByData('add-p3').click();
+    cy.getByData('cart-count').should('have.text', '1');
+    cy.getByData('checkout-btn').dblclick();
+    cy.aguardarEvento('OrderConfirmed');
+    cy.eventos('OrderCreated').should('have.length', 1);
+    cy.getByData('order').should('have.length', 1);
+  });
+});

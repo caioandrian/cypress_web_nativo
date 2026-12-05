@@ -45,3 +45,23 @@ describe('Fórum', () => {
     cy.getByData('like-t2').should('have.attr', 'aria-pressed', 'false').and('contain', '2');
   });
 });
+
+describe('Fórum — eventos', () => {
+  beforeEach(() => cy.visitDemo('/#forum'));
+
+  it('cliques rápidos em "curtir" terminam com a contagem correta', () => {
+    cy.caso('O usuário clica 3 vezes seguidas no botão de curtir (curtir, descurtir, curtir)', 'O tópico termina curtido, com exatamente 1 curtida');
+    cy.getByData('like-t1').click();
+    cy.getByData('like-t1').click();
+    cy.getByData('like-t1').click();
+    cy.aguardarEvento('LikeToggled', { count: 3 });
+    cy.getByData('like-t1').should('have.text', '❤ 1').and('have.attr', 'aria-pressed', 'true');
+  });
+
+  it('aviso "está digitando..." aparece e desaparece sozinho', () => {
+    cy.caso('Carla começa a digitar uma resposta em outro computador', 'Aparece "Carla está digitando..." e o aviso some sozinho poucos segundos depois que ela para');
+    cy.publicarEvento('UserTyping', { user: 'Carla' });
+    cy.getByData('typing').should('have.text', 'Carla está digitando...');
+    cy.getByData('typing', { timeout: 5000 }).should('not.be.visible');
+  });
+});
