@@ -39,6 +39,8 @@ module.exports = defineConfig({
     openMode: 0,
   },
   e2e: {
+    // Demo interativa servida localmente (npm run serve:demo)
+    baseUrl: 'http://localhost:5173',
     setupNodeEvents(on, config) {
       return require('./cypress/plugins/index.js')(on, config)
     },

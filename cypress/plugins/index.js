@@ -4,6 +4,7 @@ const { beforeRunHook, afterRunHook } = require('cypress-mochawesome-reporter/li
 const exec = require('child_process').execSync;  
 const fs = require('fs-extra');
 const path = require('path');
+const demoReport = require('../support/demoReport');
 
 function getConfigurationByFile(file) {
   const pathToConfigFile = path.resolve(
@@ -15,6 +16,8 @@ function getConfigurationByFile(file) {
 }
 
 module.exports = (on, config) => {
+  demoReport.register(on);
+
   on('after:screenshot', (details) => {
     // Renomeia o arquivo de screenshot para usar apenas o nome do teste (it)
     console.log('Screenshot capturado - caminho original:', details.path);
@@ -77,7 +80,13 @@ module.exports = (on, config) => {
       await fs.writeFile("cypress/run/results.json", JSON.stringify(results));
     }
 
-    await exec("npx jrm ./cypress/reports/junitreport.xml ./cypress/reports/junit/*.xml");
+    demoReport.write(results);
+
+    try {
+      await exec("npx jrm ./cypress/reports/junitreport.xml ./cypress/reports/junit/*.xml");
+    } catch (e) {
+      console.log('[junit] nenhum arquivo para mesclar');
+    }
     await afterRunHook();
   });
 

@@ -101,3 +101,12 @@ Os seguintes scripts estão disponíveis para facilitar o uso do Cypress:
 - `cy:open`: Abre o Cypress em modo interativo.
 - `cy:open-prod`: Abre o Cypress em modo interativo com configuração de produção.
 - `cy:run-saucedemo`: Executa os testes do saucedemo em modo headless no Chrome.
+
+## Demo interativa (E2E funcional + mock de API)
+
+Página publicada no GitHub Pages: https://caioandrian.github.io/cypress_web_nativo/
+
+- `app/` — demo (Loja, Banco, Fórum) com dados vindos de `app/api/*.json`; todos os elementos usam `data-test`.
+- `cypress/e2e/demo/` — specs E2E com `cy.intercept` (sucesso, lista vazia, HTTP 500, atraso) e fixtures em `cypress/fixtures/demo/`.
+- `npm run test:demo` — sobe a demo em `localhost:5173`, roda a suíte e gera `app/report/results.json`, exibido na aba **Cypress** da página.
+- `.github/workflows/pages.yml` — roda a suíte e publica `app/` no GitHub Pages a cada push na `main`.
