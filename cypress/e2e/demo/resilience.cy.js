@@ -19,8 +19,12 @@ describe('Resiliência', () => {
     cy.caso('Comprar um item e clicar em "Resetar ambiente"', 'Pedidos e log limpos, estoque volta ao valor da API');
     cy.visitDemo();
     cy.getByData('add-p1').click();
+    cy.getByData('cart-count').should('have.text', '1'); // evento assíncrono processado
     cy.getByData('checkout-btn').click();
     cy.getByData('order-status').should('have.text', 'CONFIRMED');
+    // aguarda os consumidores paralelos terminarem antes de resetar (eventos em voo)
+    ['OrderConfirmed', 'EmailQueued', 'PaymentProcessed', 'StockReserved'].forEach((evt) =>
+      cy.get(`[data-test="log-row"][data-event="${evt}"]`).should('exist'));
     cy.getByData('reset-btn').click();
     cy.getByData('orders').should('contain', 'Nenhum pedido');
     cy.getByData('stock-p1').should('have.text', 'Estoque: 10');

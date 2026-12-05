@@ -29,6 +29,7 @@ describe('Loja', () => {
     cy.caso('Comprar a caneca, que está com estoque 0', 'Pedido REJECTED com motivo "Estoque indisponível"');
     cy.visitDemo();
     cy.getByData('add-p2').click();
+    cy.getByData('cart-count').should('have.text', '1');
     cy.getByData('checkout-btn').click();
     cy.getByData('order-status').should('have.text', 'REJECTED');
     cy.getByData('order').should('contain', 'Estoque indisponível');
@@ -39,6 +40,7 @@ describe('Loja', () => {
     cy.visitDemo('/', { products: 'products-caros.json' });
     cy.getByData('name-p9').should('have.text', 'Notebook');
     cy.getByData('add-p9').click();
+    cy.getByData('cart-count').should('have.text', '1');
     cy.getByData('checkout-btn').click();
     cy.getByData('order-status').should('have.text', 'REJECTED');
     cy.getByData('order').should('contain', 'Pagamento recusado');
